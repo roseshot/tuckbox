@@ -43,7 +43,7 @@ describe("Dependabot auto-merge workflow", () => {
     expect(ci).toContain("download-node:");
   });
 
-  test("Dependabot still covers npm, Go, Docker, and GitHub Actions", () => {
+  test("Dependabot still covers Bun, Go, Docker, and GitHub Actions", () => {
     const config = readFileSync(
       new URL("../.github/dependabot.yml", import.meta.url), "utf8",
     );
@@ -51,7 +51,7 @@ describe("Dependabot auto-merge workflow", () => {
       /^  - package-ecosystem: "([^"]+)"\n    directory: "([^"]+)"$/gm,
     )].map((match) => [match[1], match[2]]);
     expect(ecosystems).toEqual([
-      ["npm", "/"],
+      ["bun", "/"],
       ["gomod", "/services/download-node"],
       ["docker", "/services/download-node"],
       ["github-actions", "/"],
