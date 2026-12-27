@@ -14,10 +14,9 @@ export function unb64(value: string): Uint8Array<ArrayBuffer> {
   for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
   return bytes;
 }
-// Each generated ID has 8, 9, or 10 Base64URL characters (48-60 random bits).
+// Generate a 10-character Base64URL ID with 60 random bits.
 export function randomId(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(9));
-  return b64(bytes.subarray(1)).slice(0, 8 + bytes[0] % 3);
+  return b64(crypto.getRandomValues(new Uint8Array(8))).slice(0, 10);
 }
 // File storage IDs are UUID v4; share IDs keep their independent short format.
 export const randomFileId = (): string => crypto.randomUUID();
