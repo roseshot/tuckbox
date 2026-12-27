@@ -118,13 +118,14 @@ func (s *server) download(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodHead {
 		selected = source.Head
 	}
-	if _, err := validateSignedURL(selected, c.Key, c.Exp, s.now()); err != nil {
+	validatedURL, err := validateSignedURL(selected, c.Key, c.Exp, s.now())
+	if err != nil {
 		http.Error(w, "invalid download source", http.StatusForbidden)
 		return
 	}
 	if r.Method == http.MethodHead {
 		// Worker handles the normal HEAD preflight. This is for direct clients.
-		s.fetchObject(w, r, selected, c, "", "", c.Size)
+		s.fetchObject(w, r, validatedURL, c, "", "", c.Size)
 		return
 	}
 	raw := r.Header.Get("Range")
@@ -138,11 +139,11 @@ func (s *server) download(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusRequestedRangeNotSatisfiable)
 		return
 	}
-	s.fetchObject(w, r, selected, c, byteRange, contentRange, expected)
+	s.fetchObject(w, r, validatedURL, c, byteRange, contentRange, expected)
 }
 
-func (s *server) fetchObject(w http.ResponseWriter, r *http.Request, sourceURL string, c claims, byteRange, contentRange string, expected int64) {
-	request, err := http.NewRequestWithContext(r.Context(), r.Method, sourceURL, nil)
+func (s *server) fetchObject(w http.ResponseWriter, r *http.Request, sourceURL *url.URL, c claims, byteRange, contentRange string, expected int64) {
+	request, err := http.NewRequestWithContext(r.Context(), r.Method, sourceURL.String(), nil)
 	if err != nil {
 		http.Error(w, "storage configuration error", http.StatusServiceUnavailable)
 		return
