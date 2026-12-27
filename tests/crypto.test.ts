@@ -32,12 +32,12 @@ describe("encrypted access codes", () => {
     };
     expect(decryptCode(file, codeKey)).rejects.toThrow();
   });
-  test("creates random Base64URL IDs with lengths of 8, 9, or 10 characters", () => {
+  test("creates random Base64URL IDs with exactly 10 characters", () => {
     const ids = Array.from({ length: 600 }, randomId);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(new Set(ids.map(id => id.length))).toEqual(new Set([8, 9, 10]));
+    expect(new Set(ids.map(id => id.length))).toEqual(new Set([10]));
     for (const id of ids) {
-      expect(id).toMatch(/^[A-Za-z0-9_-]{8,10}$/);
+      expect(id).toMatch(/^[A-Za-z0-9_-]{10}$/);
       expect(validId(id)).toBe(true);
       expect(validStoredId(id)).toBe(false);
     }
