@@ -18,7 +18,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "fflate": "^0.8.2",
-    "hono": "^4.10.0",
+    "hono": "^5.0.5",
     "lucide-react": "^1.67.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
