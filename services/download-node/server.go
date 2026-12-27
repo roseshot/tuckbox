@@ -143,6 +143,23 @@ func (s *server) download(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) fetchObject(w http.ResponseWriter, r *http.Request, sourceURL *url.URL, c claims, byteRange, contentRange string, expected int64) {
+	// Enforce the outbound origin policy at the request boundary as well.
+	if sourceURL == nil || sourceURL.Scheme != "https" || sourceURL.User != nil ||
+		sourceURL.Opaque != "" || sourceURL.Fragment != "" || sourceURL.Host != sourceURL.Hostname() {
+		http.Error(w, "invalid download source", http.StatusForbidden)
+		return
+	}
+	host := sourceURL.Hostname()
+	if !strings.HasSuffix(host, ".backblazeb2.com") &&
+		!strings.HasSuffix(host, ".r2.cloudflarestorage.com") &&
+		!strings.HasSuffix(host, ".amazonaws.com") {
+		http.Error(w, "invalid download source", http.StatusForbidden)
+		return
+	}
+	if !validB2Host.MatchString(host) && !validR2Host.MatchString(host) && !validS3Host.MatchString(host) {
+		http.Error(w, "invalid download source", http.StatusForbidden)
+		return
+	}
 	request, err := http.NewRequestWithContext(r.Context(), r.Method, sourceURL.String(), nil)
 	if err != nil {
 		http.Error(w, "storage configuration error", http.StatusServiceUnavailable)
